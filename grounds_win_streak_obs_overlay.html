@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grounds — Win Streak Overlay</title>
+<style>
+:root{--cyan:#36d9ff;--pink:#ff3eae;--lime:#c7ff45;--white:#f5f8ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
+#hud{position:absolute;top:38px;right:42px;width:330px;color:var(--white);padding:17px 19px 15px;border:1px solid rgba(54,217,255,.58);border-radius:15px;background:linear-gradient(135deg,rgba(7,14,27,.91),rgba(19,12,34,.84));box-shadow:0 0 22px rgba(54,217,255,.16),inset 0 0 24px rgba(255,62,174,.08);backdrop-filter:blur(8px)}
+.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:10px}
+.brand{font-weight:900;letter-spacing:2px;font-size:17px;text-transform:uppercase}.brand span{color:var(--pink)}
+.live{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#fff;border:1px solid rgba(255,62,174,.7);border-radius:20px;padding:4px 8px}
+.live i{display:inline-block;width:6px;height:6px;background:#ff3b66;border-radius:50%;margin-right:5px;box-shadow:0 0 8px #ff3b66}
+.label{margin-top:13px;font-size:10px;letter-spacing:2px;font-weight:800;color:#aebbd0}
+.count{font-size:67px;line-height:1;font-weight:1000;letter-spacing:-3px;color:var(--lime);text-shadow:0 0 18px rgba(199,255,69,.18);margin:3px 0 10px}
+.count small{font-size:15px;letter-spacing:2px;color:#f4f7ff;margin-left:6px}
+.bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.bestlabel{font-size:10px;letter-spacing:1.4px;color:#aebbd0;font-weight:800}.best{font-size:21px;font-weight:900;color:var(--cyan)}
+</style></head><body>
+<div id="hud"><div class="top"><div class="brand">THE <span>GROUNDS</span></div><div class="live"><i></i>LIVE STREAK</div></div>
+<div class="label">CURRENT WIN STREAK</div><div class="count"><span id="current">0</span><small>WINS</small></div>
+<div class="bottom"><div class="bestlabel">PERSONAL BEST</div><div class="best"><span id="best">0</span> WINS</div></div></div>
+<script>
+const KEY='groundsStreakOverlay_v1';let state={current:0,best:0,history:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Number.isFinite(s.current)&&Number.isFinite(s.best))state={current:s.current,best:s.best,history:Array.isArray(s.history)?s.history:[]};}catch(e){}
+const el=id=>document.getElementById(id);function render(){el('current').textContent=state.current;el('best').textContent=state.best}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function snap(){state.history.push({current:state.current,best:state.best});if(state.history.length>50)state.history.shift()}
+function win(){snap();state.current++;state.best=Math.max(state.best,state.current);save()}
+function loss(){snap();state.current=0;save()}
+function undo(){const p=state.history.pop();if(p){state.current=p.current;state.best=p.best;save()}}
+let armed=false,timer;function resetAll(){if(!armed){armed=true;clearTimeout(timer);timer=setTimeout(()=>armed=false,3000);return}state={current:0,best:0,history:[]};armed=false;save()}
+window.addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='w'){win();e.preventDefault()}else if(k==='l'){loss();e.preventDefault()}else if(k==='u'){undo();e.preventDefault()}else if(k==='r'){resetAll();e.preventDefault()}});
+render();
+</script></body></html>
